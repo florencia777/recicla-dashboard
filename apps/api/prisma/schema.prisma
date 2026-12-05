@@ -1,0 +1,70 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String      @id @default(cuid())
+  email      String      @unique
+  password   String
+  createdAt  DateTime    @default(now())
+  importLogs importLog[]
+}
+
+model Material {
+  id          String        @id @default(cuid())
+  code        String
+  name        String
+  category    Category
+  subcategory Subcategory
+  records     StockRecord[]
+
+  @@unique([code, category])
+}
+
+model StockRecord {
+  id          String   @id @default(cuid())
+  material    Material @relation(fields: [materialId], references: [id])
+  materialId  String
+  date        DateTime
+  income      Float
+  consumption Float
+  stock       Float
+
+  @@unique([materialId, date])
+}
+
+model importLog {
+  id          String       @id @default(cuid())
+  filename    String
+  recordCount Int
+  user        User         @relation(fields: [userId], references: [id])
+  userId      String
+  timeStamp   DateTime     @default(now())
+  status      ImportStatus
+}
+
+enum Category {
+  MP
+  SEMI
+  PT
+}
+
+enum Subcategory {
+  PEAD
+  PEBD
+  PP
+}
+
+enum ImportStatus {
+  SUCCESS
+  ERROR
+}
